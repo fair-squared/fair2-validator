@@ -15,7 +15,8 @@ from .governance import check_governance
 from . import llm
 
 
-def _run_detection(target: Path, spec, schemas, do_croissant: bool, croissant_only: bool) -> Report:
+def _run_detection(target: Path, spec, schemas, do_croissant: bool, croissant_only: bool,
+                   internal_domains: tuple[str, ...] = ()) -> Report:
     # `meta` and `governance` are non-SHACL pseudo-schemas (deterministic checks).
     meta_requested = (not croissant_only) and (schemas is None or "meta" in schemas)
     governance_requested = (not croissant_only) and (schemas is None or "governance" in schemas)
@@ -26,7 +27,7 @@ def _run_detection(target: Path, spec, schemas, do_croissant: bool, croissant_on
     elif schemas is not None and not shacl_schemas:
         rep = Report(target=str(target), spec_version=spec.version, scope=",".join(schemas))
     else:
-        rep = validate(target, spec, shacl_schemas)
+        rep = validate(target, spec, shacl_schemas, internal_domains)
 
     if do_croissant or croissant_only:
         ok, findings = check_croissant(target)
@@ -57,6 +58,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-croissant", action="store_true", help="skip the mlcroissant + Rules checks")
     p.add_argument("--fix", action="store_true",
                    help="invoke the agent to plan a fix, show the diff, and apply only on confirmation")
+    p.add_argument("--internal-domain", action="append", default=[], metavar="DOMAINS",
+                   help="comma-separated domain(s) whose hosts are internal, with their "
+                        "subdomains (e.g. example.cloud). Repeatable. Addresses on them are "
+                        "rejected like private network ones.")
     p.add_argument("--spec", help="path to a fair2-spec checkout (overrides submodule / FAIR2_SPEC_PATH)")
     p.add_argument("--list-schemas", action="store_true", help="list the sub-schema names and exit")
     p.add_argument("--yes", action="store_true", help="(with --fix) auto-confirm the agent's proposed patch")
@@ -110,8 +115,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     schemas = [s.strip() for s in args.schema.split(",")] if args.schema else None
+    internal_domains = tuple(d.strip() for value in args.internal_domain
+                             for d in value.split(",") if d.strip())
     rep = _run_detection(target, spec, schemas,
-                         do_croissant=not args.no_croissant, croissant_only=args.croissant_only)
+                         do_croissant=not args.no_croissant, croissant_only=args.croissant_only,
+                         internal_domains=internal_domains)
     print(rep.render())
 
     if rep.ok:
@@ -129,7 +137,8 @@ def main(argv: list[str] | None = None) -> int:
     return plan_and_fix(target, rep, spec, auto_confirm=args.yes, cfg=cfg,
                         rerun=lambda: _run_detection(target, spec, schemas,
                                                      do_croissant=not args.no_croissant,
-                                                     croissant_only=args.croissant_only))
+                                                     croissant_only=args.croissant_only,
+                                                     internal_domains=internal_domains))
 
 
 if __name__ == "__main__":
