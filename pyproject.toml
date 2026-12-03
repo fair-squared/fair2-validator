@@ -31,6 +31,7 @@ dependencies = [
     "rdflib>=6.3.2",
     "mlcroissant>=1.1.0",
     "jsonschema>=4.18",
+    "publicsuffixlist>=1.0",
 ]
 
 [project.optional-dependencies]

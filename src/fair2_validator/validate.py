@@ -10,6 +10,7 @@ from pyshacl import validate as pyshacl_validate
 from .spec import Spec
 from .report import Report, Finding
 from .nodepath import NodeIndex
+from .addresses import check_internal_addresses
 from . import shapes as S
 
 SH = S.SH
@@ -176,7 +177,8 @@ def _check_graph_beside_dataset(target: Path, rep: Report) -> bool:
     return True
 
 
-def validate(target: Path, spec: Spec, schemas: list[str] | None = None) -> Report:
+def validate(target: Path, spec: Spec, schemas: list[str] | None = None,
+             internal_domains: tuple[str, ...] = ()) -> Report:
     target = Path(target)
     scope = "full" if not schemas or schemas == ["dataset"] else ",".join(schemas)
     rep = Report(target=str(target), spec_version=spec.version, scope=scope)
@@ -192,6 +194,11 @@ def validate(target: Path, spec: Spec, schemas: list[str] | None = None) -> Repo
                         suggestion="ensure ontologies/fair2_ontology.ttl ships with the spec"))
 
     if not schemas or schemas == ["dataset"]:
+        # the whole document: it holds no address that only resolves inside a
+        # private network
+        addresses = check_internal_addresses(data, index, internal_domains)
+        rep.addresses_ok = not addresses
+        rep.findings.extend(addresses)
         # full validation: all shapes, auto-targeted
         files = sorted(p.name for p in spec.shapes_dir.glob("*.ttl"))
         shapes_g = _merge_shapes(spec.shapes_dir, files)

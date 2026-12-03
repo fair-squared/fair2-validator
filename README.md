@@ -23,6 +23,15 @@ reconcile the reference example, as a reusable tool:
   different tier, the deprecated Agreement Levels, and governance keys written
   without their `fair2:` prefix. Governance is optional: a document without it
   is not reported.
+- **Addresses must be public.** An IRI or URL whose host only resolves inside a
+  private network is a violation: a private or loopback IP address, `localhost`,
+  a name without a dot, or a name whose suffix isn't public according to the
+  [Public Suffix List](https://publicsuffix.org/) (`.local`, `.internal`,
+  `.corp`, `home.arpa`…). It reads every IRI in the document's RDF graph, and the
+  string values that are URLs, with one finding per host. A private part of a
+  public domain (say `dev.example.cloud`) can't be told apart from outside:
+  `--internal-domain` names such domains, which are rejected with their
+  subdomains.
 - **Findings point at the JSON.** Every finding carries the source-file location
   to edit (`json: $.methodSection[0].name`); violations on blank
   nodes are described by their `name`/`@type` and their containing object.
@@ -86,6 +95,9 @@ fair2-validate path/to/fair2.json --schema governance
 
 # only the mlcroissant + Rules checks
 fair2-validate path/to/fair2.json --croissant-only
+
+# also reject addresses under private parts of public domains (with their subdomains)
+fair2-validate path/to/fair2.json --internal-domain internal.example.org,example.cloud
 
 # list the sub-schema names
 fair2-validate --list-schemas
