@@ -16,7 +16,7 @@ from . import llm
 
 
 def _run_detection(target: Path, spec, schemas, do_croissant: bool, croissant_only: bool,
-                   internal_domains: tuple[str, ...] = ()) -> Report:
+                   internal_domains: tuple[str, ...] = (), files: bool = False) -> Report:
     # `meta` and `governance` are non-SHACL pseudo-schemas (deterministic checks).
     meta_requested = (not croissant_only) and (schemas is None or "meta" in schemas)
     governance_requested = (not croissant_only) and (schemas is None or "governance" in schemas)
@@ -27,7 +27,7 @@ def _run_detection(target: Path, spec, schemas, do_croissant: bool, croissant_on
     elif schemas is not None and not shacl_schemas:
         rep = Report(target=str(target), spec_version=spec.version, scope=",".join(schemas))
     else:
-        rep = validate(target, spec, shacl_schemas, internal_domains)
+        rep = validate(target, spec, shacl_schemas, internal_domains, files)
 
     if do_croissant or croissant_only:
         ok, findings = check_croissant(target)
@@ -62,6 +62,10 @@ def main(argv: list[str] | None = None) -> int:
                    help="comma-separated domain(s) whose hosts are internal, with their "
                         "subdomains (e.g. example.cloud). Repeatable. Addresses on them are "
                         "rejected like private network ones.")
+    p.add_argument("--check-files", action="store_true",
+                   help="compare each file's contentSize with the size its server sends, and "
+                        "its last modification with the document's dateModified (one HEAD "
+                        "request per file, nothing downloaded; full document only)")
     p.add_argument("--spec", help="path to a fair2-spec checkout (overrides submodule / FAIR2_SPEC_PATH)")
     p.add_argument("--list-schemas", action="store_true", help="list the sub-schema names and exit")
     p.add_argument("--yes", action="store_true", help="(with --fix) auto-confirm the agent's proposed patch")
@@ -119,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
                              for d in value.split(",") if d.strip())
     rep = _run_detection(target, spec, schemas,
                          do_croissant=not args.no_croissant, croissant_only=args.croissant_only,
-                         internal_domains=internal_domains)
+                         internal_domains=internal_domains, files=args.check_files)
     print(rep.render())
 
     if rep.ok:
@@ -138,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
                         rerun=lambda: _run_detection(target, spec, schemas,
                                                      do_croissant=not args.no_croissant,
                                                      croissant_only=args.croissant_only,
-                                                     internal_domains=internal_domains))
+                                                     internal_domains=internal_domains,
+                                                     files=args.check_files))
 
 
 if __name__ == "__main__":

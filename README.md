@@ -32,6 +32,15 @@ reconcile the reference example, as a reusable tool:
   public domain (say `dev.example.cloud`) can't be told apart from outside:
   `--internal-domain` names such domains, which are rejected with their
   subdomains.
+- **The files are the ones described, on request.** With `--check-files`, each
+  file's `contentSize` is compared with the size its server sends for its
+  `contentUrl`: one `HEAD` request per file, nothing downloaded. It asks for the
+  file uncompressed, and doesn't compare a file served compressed all the same. A size that differs and
+  a missing file (404, 410) are violations. A file modified after the document's
+  `dateModified` (its `Last-Modified`) is a warning: it may no longer be the file
+  described, or the document is out of date. What couldn't be checked is
+  reported as information. It's the only check that goes on the network, so it
+  is off by default.
 - **Findings point at the JSON.** Every finding carries the source-file location
   to edit (`json: $.methodSection[0].name`); violations on blank
   nodes are described by their `name`/`@type` and their containing object.
@@ -98,6 +107,9 @@ fair2-validate path/to/fair2.json --croissant-only
 
 # also reject addresses under private parts of public domains (with their subdomains)
 fair2-validate path/to/fair2.json --internal-domain internal.example.org,example.cloud
+
+# also compare the files' sizes and dates with what their servers send
+fair2-validate path/to/fair2.json --check-files
 
 # list the sub-schema names
 fair2-validate --list-schemas
