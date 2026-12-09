@@ -11,6 +11,7 @@ from .spec import Spec
 from .report import Report, Finding
 from .nodepath import NodeIndex
 from .addresses import check_internal_addresses
+from .files import check_files
 from . import shapes as S
 
 SH = S.SH
@@ -178,7 +179,9 @@ def _check_graph_beside_dataset(target: Path, rep: Report) -> bool:
 
 
 def validate(target: Path, spec: Spec, schemas: list[str] | None = None,
-             internal_domains: tuple[str, ...] = ()) -> Report:
+             internal_domains: tuple[str, ...] = (), files: bool = False) -> Report:
+    """`files`: also compare the files' declared sizes and the document's date with
+    what their servers send (on the network, so not by default)."""
     target = Path(target)
     scope = "full" if not schemas or schemas == ["dataset"] else ",".join(schemas)
     rep = Report(target=str(target), spec_version=spec.version, scope=scope)
@@ -199,6 +202,10 @@ def validate(target: Path, spec: Spec, schemas: list[str] | None = None,
         addresses = check_internal_addresses(data, index, internal_domains)
         rep.addresses_ok = not addresses
         rep.findings.extend(addresses)
+        if files:
+            file_findings = check_files(data, index)
+            rep.files_ok = not any(f.severity == "violation" for f in file_findings)
+            rep.findings.extend(file_findings)
         # full validation: all shapes, auto-targeted
         files = sorted(p.name for p in spec.shapes_dir.glob("*.ttl"))
         shapes_g = _merge_shapes(spec.shapes_dir, files)
