@@ -4,6 +4,7 @@
 @prefix fair2: <https://fair2.ai/ns/> .
 @prefix fair2s: <https://fair2.ai/shapes/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix cr: <http://mlcommons.org/croissant/> .
 
 fair2s:MethodSectionShape
     a sh:NodeShape ;
@@ -21,9 +22,13 @@ fair2s:MethodSectionShape
         sh:minCount 1 ;
         sh:node fair2s:TextShape
     ] ;
+    # next, generated and nextTrue must lead to a node of the document: SHACL
+    # alone would accept any IRI, and a reference nothing answers to breaks the
+    # method's order or its lineage.
     sh:property [
         sh:path fair2:next ;
-        sh:nodeKind sh:IRI ;
+        sh:class fair2:Section ;
+        sh:message "next must lead to a section of the document." ;
         sh:description "The section following this one."
     ] ;
     sh:property [
@@ -56,7 +61,11 @@ fair2s:MethodStepShape
         sh:description "Standardized requirement for nested substeps."
     ] ;
 
-    sh:property [ sh:path fair2:next ; sh:nodeKind sh:IRI ] ;
+    sh:property [
+        sh:path fair2:next ;
+        sh:or ( [ sh:class fair2:Step ] [ sh:class fair2:Substep ] [ sh:class fair2:StepCase ] ) ;
+        sh:message "next must lead to a step, substep or step case of the document."
+    ] ;
     sh:property [
         sh:path prov:used ;
         sh:nodeKind sh:IRI ;
@@ -64,7 +73,8 @@ fair2s:MethodStepShape
     ] ;
     sh:property [
         sh:path fair2:generated ;
-        sh:nodeKind sh:IRI ;
+        sh:or ( [ sh:class cr:Field ] [ sh:class cr:RecordSet ] [ sh:class schema:SoftwareSourceCode ] ) ;
+        sh:message "generated must lead to a field, record set or source code of the document." ;
         sh:description "Lineage link to RecordSet fields."
     ] .
 
@@ -83,13 +93,15 @@ fair2s:StepCaseShape
     ] ;
     sh:property [
         sh:path fair2:nextTrue ;
-        sh:nodeKind sh:IRI ;
         sh:minCount 1 ;
+        sh:or ( [ sh:class fair2:Step ] [ sh:class fair2:Substep ] [ sh:class fair2:StepCase ] ) ;
+        sh:message "nextTrue must lead to a step, substep or step case of the document." ;
         sh:description "The path taken if the condition is met."
     ] ;
     sh:property [
         sh:path fair2:next ;
-        sh:nodeKind sh:IRI ;
+        sh:or ( [ sh:class fair2:Step ] [ sh:class fair2:Substep ] [ sh:class fair2:StepCase ] ) ;
+        sh:message "next must lead to a step, substep or step case of the document." ;
         sh:description "The default 'else' or 'next' path."
     ] .
 
@@ -100,7 +112,11 @@ fair2s:MethodSubstepShape
 
     sh:property [ sh:path schema:name ; sh:minCount 1 ] ;
     sh:property [ sh:path schema:description ; sh:minCount 1 ; sh:node fair2s:TextShape ] ;
-    sh:property [ sh:path fair2:next ; sh:nodeKind sh:IRI ] ;
+    sh:property [
+        sh:path fair2:next ;
+        sh:or ( [ sh:class fair2:Step ] [ sh:class fair2:Substep ] [ sh:class fair2:StepCase ] ) ;
+        sh:message "next must lead to a step, substep or step case of the document."
+    ] ;
     sh:property [
         sh:path prov:used ;
         sh:nodeKind sh:IRI ;

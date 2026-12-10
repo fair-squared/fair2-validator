@@ -594,7 +594,8 @@
       "@id": "schema:temporalCoverage"
     },
     "unit": {
-      "@id": "fair2:unit"
+      "@id": "fair2:unit",
+      "@type": "@id"
     },
     "unitCode": {
       "@id": "schema:unitCode"
@@ -637,7 +638,6 @@
     "wasRevisionOf": {
       "@id": "prov:wasRevisionOf"
     },
-    "uri": "@id",
     "identifier": {
       "@id": "schema:identifier"
     },
@@ -1683,7 +1683,7 @@
   "citationKey": "Borja2024a",
   "conformsTo": [
     "http://mlcommons.org/croissant/1.0",
-    "https://fair2.ai/spec/v1.7.0"
+    "https://fair2.ai/spec/v1.7.3"
   ],
   "contentUrl": "fair2.json",
   "dateCreated": "2025-02-05",
@@ -2108,9 +2108,6 @@
               "@type": "Step",
               "@id": "steps/888f5268-6e26-43ac-89b6-8a6df4d18006",
               "name": "Biota Sampling",
-              "next": {
-                "@id": "steps/1ddafab6-d4a0-465f-9fd0-6aa65909f1ef"
-              },
               "description": "Demersal fauna were sampled with beam trawls - 1.5 m wide (10 mm mesh, 8 mm cod end) in the smaller estuaries and 2.5 m wide (40 mm mesh, 14 mm cod end) in the Nerbioi - towed for 10 minutes at 1.5 knots. Macroalgae were sampled along intertidal transects with quadrats, and macroinvertebrate replicates were sieved through a 1 mm mesh."
             }
           ],
@@ -2453,7 +2450,7 @@
             },
             {
               "@type": "Step",
-              "@id": "steps/e29a1cae-7fc1-4016-9762-b6a7ac6e7b307",
+              "@id": "steps/e29a1cae-7fc1-4016-9762-b6a7ac6e7b30",
               "name": "Significance Testing",
               "next": {
                 "@id": "steps/865ec317-5081-49de-b2c4-dc7049d329b4"

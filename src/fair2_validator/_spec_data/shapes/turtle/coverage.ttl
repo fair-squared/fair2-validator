@@ -6,6 +6,13 @@
 
 fair2s:SpatialCoverageShape
     a sh:NodeShape ;
+    # A place, not a string: it says where with a name or a geometry.
+    sh:nodeKind sh:BlankNodeOrIRI ;
+    sh:or (
+        [ sh:property [ sh:path schema:name ; sh:minCount 1 ] ]
+        [ sh:property [ sh:path schema:geo ;  sh:minCount 1 ] ]
+    ) ;
+    sh:message "A spatial coverage must be a Place node with a name or a geo, not a string." ;
     sh:property [ sh:path schema:name ; sh:node fair2s:TextShape ] ;
     sh:property [ sh:path schema:description ; sh:node fair2s:TextShape ] ;
     sh:property [ sh:path schema:identifier ; sh:node fair2s:IdentifierShape ] ;
